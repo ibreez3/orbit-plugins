@@ -1,0 +1,22 @@
+apiVersion: orbit.plugin/v1
+id: com.example.hello-panel
+name: Hello 运维面板示例
+version: 1.0.0
+minOrbitVersion: 0.1.10
+author: Your Name
+description: L2 JSON-RPC 2.0 进程外插件最小示例，演示如何渲染 L3 声明式面板与执行 SSH 命令
+runtime:
+  type: process
+  command: python3
+  args: ["bin/main.py"]
+  timeoutMs: 10000
+permissions:
+  - ssh.exec
+  - panel.render
+contributes:
+  panels:
+    - id: hello-panel
+      title: Hello 面板
+      icon: terminal
+      location: right_dock
+      scope: ssh_session

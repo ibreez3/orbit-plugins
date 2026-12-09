@@ -1,0 +1,23 @@
+name: Validate Plugin Registry
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate plugin manifests and packages
+        run: |
+          python3 scripts/build_registry.py --check
+          for f in plugins/*/bin/*.py; do
+            if [ -f "$f" ]; then
+              python3 -m py_compile "$f"
+            fi
+          done

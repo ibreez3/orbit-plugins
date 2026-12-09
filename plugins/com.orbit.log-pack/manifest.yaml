@@ -1,0 +1,34 @@
+apiVersion: orbit.plugin/v1
+id: com.orbit.log-pack
+name: 日志高亮与排查片段包
+version: 1.0.0
+minOrbitVersion: 0.1.10
+author: Orbit Official
+description: L1 纯声明式插件示例：自动扩展终端错误高亮规则与高频 Linux/K8s/Docker 排障片段
+runtime:
+  type: declarative
+permissions: []
+contributes:
+  highlights:
+    - id: logpack-oom
+      pattern: "Out of memory|OOMKilled|Killed process"
+      colorHex: "#FF3B30"
+    - id: logpack-timeout
+      pattern: "ETIMEDOUT|i/o timeout|context deadline exceeded"
+      colorHex: "#FF9500"
+    - id: logpack-ok
+      pattern: "Ready|Healthy|200 OK"
+      colorHex: "#34C759"
+  snippets:
+    - name: 排查高 IO 进程 (pidstat)
+      command: pidstat -d 2 3 | sort -k5 -nr | head -n 20
+      description: 每 2 秒采样一次磁盘读写最多的进程
+      tags: ["io", "performance"]
+    - name: 查大文件 Top 15
+      command: du -xh {{path:/var/log}} --max-depth=2 2>/dev/null | sort -hr | head -n 15
+      description: 定位磁盘占用最高的子目录
+      tags: ["disk", "cleanup"]
+    - name: 查看最近 OOM 记录
+      command: dmesg -T | grep -iE 'oom|killed process' | tail -n 30
+      description: 检查内核 OOM Killer 历史记录
+      tags: ["kernel", "memory"]

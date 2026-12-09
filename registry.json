@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "registryName": "Orbit Official Plugins",
+  "updatedAt": "2026-12-09T06:24:56Z",
+  "plugins": [
+    {
+      "id": "com.orbit.aliyun",
+      "name": "阿里云 ECS 与安全组",
+      "version": "1.0.0",
+      "minOrbitVersion": "0.1.10",
+      "author": "Orbit Official",
+      "category": "云厂商对接",
+      "runtimeType": "process",
+      "description": "同步阿里云 ECS 实例到左侧资产树，支持一键放行本机公网 IP 到安全组与实例管理",
+      "icon": "cloud",
+      "homepage": "https://github.com/ibreez3/orbit-plugins/tree/main/plugins/com.orbit.aliyun",
+      "permissions": [
+        "inventory.provide",
+        "panel.render",
+        "ai.tool",
+        "network"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.aliyun-1.0.0.tar.gz",
+      "sha256": "46dc4c1c05f34e45fad5eb01e1ce6662cf89f9711956e349b21b54ee0b63e0f2",
+      "size": 4528,
+      "official": true
+    },
+    {
+      "id": "com.orbit.docker",
+      "name": "Docker 容器管理",
+      "version": "1.1.0",
+      "minOrbitVersion": "0.1.10",
+      "author": "Orbit Official",
+      "category": "容器与运维",
+      "runtimeType": "process",
+      "description": "通过当前 SSH 会话一站式管理远程 Docker 容器、镜像、Compose 编排、数据卷/网络与磁盘清理",
+      "icon": "shippingbox",
+      "homepage": "https://github.com/ibreez3/orbit-plugins/tree/main/plugins/com.orbit.docker",
+      "permissions": [
+        "ssh.exec",
+        "panel.render",
+        "ai.tool"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.docker-1.1.0.tar.gz",
+      "sha256": "edd33d66c1d57572fb418ac39c4a891815beb8d86904cbd34bf769d8de0d93d0",
+      "size": 9408,
+      "official": true
+    },
+    {
+      "id": "com.orbit.log-pack",
+      "name": "日志高亮与排查片段包",
+      "version": "1.0.0",
+      "minOrbitVersion": "0.1.10",
+      "author": "Orbit Official",
+      "category": "声明式扩展 (L1)",
+      "runtimeType": "declarative",
+      "description": "L1 纯声明式插件示例：自动扩展终端错误高亮规则与高频 Linux/K8s/Docker 排障片段",
+      "icon": "sparkles.rectangle.stack",
+      "homepage": "https://github.com/ibreez3/orbit-plugins/tree/main/plugins/com.orbit.log-pack",
+      "permissions": [],
+      "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.log-pack-1.0.0.tar.gz",
+      "sha256": "2a026aa8b12bb8e7d0275688ae19ca92344e8b46b4ef6fa123b666dfa1834c07",
+      "size": 903,
+      "official": true
+    },
+    {
+      "id": "com.orbit.tencent",
+      "name": "腾讯云 CVM 与安全组",
+      "version": "1.0.0",
+      "minOrbitVersion": "0.1.10",
+      "author": "Orbit Official",
+      "category": "云厂商对接",
+      "runtimeType": "process",
+      "description": "使用 TC3-HMAC-SHA256 同步腾讯云 CVM 实例，支持安全组放行本机 IP 与实例管理",
+      "icon": "cloud.bolt",
+      "homepage": "https://github.com/ibreez3/orbit-plugins/tree/main/plugins/com.orbit.tencent",
+      "permissions": [
+        "inventory.provide",
+        "panel.render",
+        "ai.tool",
+        "network"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.tencent-1.0.0.tar.gz",
+      "sha256": "9de9154bd775b9be3bb1604d77d2f1eba3b88b50dc27abf52ef5318e75372ce9",
+      "size": 3861,
+      "official": true
+    }
+  ]
+}

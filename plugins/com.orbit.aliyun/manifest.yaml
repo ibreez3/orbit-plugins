@@ -1,0 +1,73 @@
+apiVersion: orbit.plugin/v1
+id: com.orbit.aliyun
+name: 阿里云 ECS 与安全组
+version: 1.0.0
+minOrbitVersion: 0.1.10
+author: Orbit Official
+description: 同步阿里云 ECS 实例到左侧资产树，支持一键放行本机公网 IP 到安全组与实例管理
+runtime:
+  type: process
+  command: python3
+  args: ["bin/main.py"]
+  timeoutMs: 20000
+configSchema:
+  - key: authMode
+    label: 认证方式
+    type: select
+    default: access_key
+    options:
+      - label: Orbit Vault AccessKey
+        value: access_key
+      - label: 本机 ~/.aliyun/config.json
+        value: cli_profile
+  - key: regions
+    label: 同步地域（逗号分隔）
+    type: text
+    default: cn-hangzhou,cn-shanghai,cn-beijing
+    placeholder: cn-hangzhou,cn-shanghai
+  - key: ipPreference
+    label: 连接 IP 优先策略
+    type: select
+    default: public_then_private
+    options:
+      - label: 优先公网 IP，其次内网 IP
+        value: public_then_private
+      - label: 仅使用内网 IP
+        value: private_only
+  - key: defaultUsername
+    label: 默认 SSH 用户名
+    type: text
+    default: root
+secrets:
+  - key: accessKeyId
+    label: AccessKey ID
+    placeholder: LTAI5t...
+  - key: accessKeySecret
+    label: AccessKey Secret
+    placeholder: 保存在 Orbit 加密 Vault 中
+permissions:
+  - inventory.provide
+  - panel.render
+  - ai.tool
+  - network
+contributes:
+  inventoryProvider:
+    id: aliyun-ecs
+    title: 阿里云 ECS
+    icon: cloud
+    syncIntervalSec: 300
+  panels:
+    - id: aliyun-ecs-panel
+      title: 阿里云 ECS
+      icon: cloud
+      location: right_dock
+      scope: any
+  commands:
+    - id: aliyun.syncNow
+      title: 阿里云：同步 ECS 实例列表
+      keywords: ["aliyun", "ecs", "sync"]
+      risk: read
+  aiTools:
+    - id: aliyun.describeInstances
+      description: 查询阿里云 ECS 实例规格、状态与安全组列表
+      mode: read

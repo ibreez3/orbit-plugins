@@ -1,0 +1,20 @@
+apiVersion: orbit.plugin/v1
+id: com.example.my-highlights
+name: 自定义高亮与命令包
+version: 1.0.0
+minOrbitVersion: 0.1.10
+author: Your Name
+description: 零代码 L1 声明式插件模板：注入自定义终端高亮与快捷命令片段
+runtime:
+  type: declarative
+permissions: []
+contributes:
+  highlights:
+    - id: custom-panic
+      pattern: "(?i)(panic|segfault|oom-killer)"
+      colorHex: "#FF3B30"
+  snippets:
+    - name: 查看系统负载与内存
+      command: "uptime && free -h"
+      description: 快速巡检当前服务器负载与内存
+      tags: ["linux", "ops"]

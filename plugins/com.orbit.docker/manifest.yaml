@@ -1,0 +1,49 @@
+apiVersion: orbit.plugin/v1
+id: com.orbit.docker
+name: Docker 容器管理
+version: 1.1.0
+minOrbitVersion: 0.1.10
+author: Orbit Official
+description: 通过当前 SSH 会话一站式管理远程 Docker 容器、镜像、Compose 编排、数据卷/网络与磁盘清理
+runtime:
+  type: process
+  command: python3
+  args: ["bin/main.py"]
+  timeoutMs: 25000
+configSchema:
+  - key: showStopped
+    label: 默认显示已停止容器
+    type: boolean
+    default: true
+  - key: logTailLines
+    label: 日志默认行数
+    type: number
+    default: 100
+  - key: dockerPrefix
+    label: Docker 命令前缀
+    type: string
+    default: ""
+    placeholder: "如 sudo（留空则直接调用 docker）"
+permissions:
+  - ssh.exec
+  - panel.render
+  - ai.tool
+contributes:
+  panels:
+    - id: docker-containers
+      title: Docker 管理
+      icon: shippingbox
+      location: right_dock
+      scope: ssh_session
+  commands:
+    - id: docker.pruneHint
+      title: Docker：插入磁盘占用与清理命令
+      keywords: ["docker", "prune", "image", "df"]
+      risk: read
+  aiTools:
+    - id: docker.ps
+      description: 列出当前 SSH 主机上的 Docker 容器运行状态与端口映射
+      mode: read
+    - id: docker.system_df
+      description: 查看当前 SSH 主机 Docker 镜像、容器与数据卷磁盘占用
+      mode: read

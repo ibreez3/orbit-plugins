@@ -1,0 +1,58 @@
+apiVersion: orbit.plugin/v1
+id: com.orbit.tencent
+name: 腾讯云 CVM 与安全组
+version: 1.0.0
+minOrbitVersion: 0.1.10
+author: Orbit Official
+description: 使用 TC3-HMAC-SHA256 同步腾讯云 CVM 实例，支持安全组放行本机 IP 与实例管理
+runtime:
+  type: process
+  command: python3
+  args: ["bin/main.py"]
+  timeoutMs: 20000
+configSchema:
+  - key: authMode
+    label: 认证方式
+    type: select
+    default: secret_key
+    options:
+      - label: Orbit Vault SecretId/SecretKey
+        value: secret_key
+      - label: 本机 ~/.tccli/default.credential
+        value: cli_profile
+  - key: regions
+    label: 同步地域（逗号分隔）
+    type: text
+    default: ap-guangzhou,ap-shanghai,ap-beijing
+  - key: defaultUsername
+    label: 默认 SSH 用户名
+    type: text
+    default: root
+secrets:
+  - key: secretId
+    label: SecretId
+    placeholder: AKID...
+  - key: secretKey
+    label: SecretKey
+    placeholder: 保存在 Orbit 加密 Vault 中
+permissions:
+  - inventory.provide
+  - panel.render
+  - ai.tool
+  - network
+contributes:
+  inventoryProvider:
+    id: tencent-cvm
+    title: 腾讯云 CVM
+    icon: cloud.bolt
+    syncIntervalSec: 300
+  panels:
+    - id: tencent-cvm-panel
+      title: 腾讯云 CVM
+      icon: cloud.bolt
+      location: right_dock
+      scope: any
+  aiTools:
+    - id: tencent.describeInstances
+      description: 查询腾讯云 CVM 实例规格、状态与地域分布
+      mode: read
