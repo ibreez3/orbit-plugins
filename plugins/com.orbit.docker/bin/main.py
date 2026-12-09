@@ -213,6 +213,27 @@ def render_containers(server_id, server_name, extra_blocks=None):
                 {"key": "status", "title": "状态"},
                 {"key": "ports", "title": "端口"}
             ],
+            "bulkActions": [
+                {"id": "batch_start", "label": "批量启动", "style": "primary"},
+                {
+                    "id": "batch_restart",
+                    "label": "批量重启",
+                    "style": "secondary",
+                    "confirm": {"title": "确认批量重启选中的 {{count}} 个容器？", "message": f"将在 {server_name} 上依次重启所选容器。"}
+                },
+                {
+                    "id": "batch_stop",
+                    "label": "批量停止",
+                    "style": "danger",
+                    "confirm": {"title": "确认批量停止选中的 {{count}} 个容器？", "message": f"将在 {server_name} 上停止所选容器。"}
+                },
+                {
+                    "id": "batch_remove_containers",
+                    "label": "批量删除",
+                    "style": "danger",
+                    "confirm": {"title": "确认批量删除选中的 {{count}} 个容器？", "message": f"将在 {server_name} 上执行 docker rm -f，运行中的容器也会被强制停止并删除。"}
+                }
+            ],
             "rows": all_rows
         }
     ]
@@ -238,11 +259,11 @@ def render_images(server_id, server_name, extra_blocks=None):
         img_id, repo_tag, size, created = parts[:4]
         if "<none>" in repo_tag:
             dangling += 1
-        row_id = f"{img_id}:{repo_tag}"
+        target_ref = img_id if "<none>" in repo_tag else repo_tag
+        row_id = target_ref
         if row_id in seen:
             continue
         seen.add(row_id)
-        target_ref = img_id if "<none>" in repo_tag else repo_tag
         rows.append({
             "id": row_id,
             "cells": {
@@ -279,8 +300,14 @@ def render_images(server_id, server_name, extra_blocks=None):
                 {
                     "id": "prune_images",
                     "label": "清理悬空镜像",
-                    "style": "danger",
+                    "style": "secondary",
                     "confirm": {"title": "确认清理悬空镜像？", "message": f"将在 {server_name} 上执行 docker image prune -f。"}
+                },
+                {
+                    "id": "prune_unused_images",
+                    "label": "清理所有未使用镜像",
+                    "style": "danger",
+                    "confirm": {"title": "确认清理所有未被容器使用的镜像？", "message": f"将在 {server_name} 上执行 docker image prune -a -f，释放所有闲置镜像空间。"}
                 }
             ]
         },
@@ -302,6 +329,20 @@ def render_images(server_id, server_name, extra_blocks=None):
                 {"key": "id", "title": "镜像 ID"},
                 {"key": "size", "title": "大小"},
                 {"key": "created", "title": "创建时间"}
+            ],
+            "bulkActions": [
+                {
+                    "id": "batch_remove_images",
+                    "label": "批量删除",
+                    "style": "danger",
+                    "confirm": {"title": "确认批量删除选中的 {{count}} 个镜像？", "message": f"将在 {server_name} 上执行 docker rmi。"}
+                },
+                {
+                    "id": "batch_force_remove_images",
+                    "label": "强制删除 (-f)",
+                    "style": "danger",
+                    "confirm": {"title": "确认强制删除选中的 {{count}} 个镜像？", "message": f"将在 {server_name} 上执行 docker rmi -f。"}
+                }
             ],
             "rows": rows
         }
@@ -370,6 +411,7 @@ def render_compose(server_id, server_name, extra_blocks=None):
             })
 
     running_count = sum(1 for p in projects if "running" in p["status"].lower() or "up" in p["status"].lower())
+    storage_set("composeConfigs", {p["name"]: p["configFiles"] for p in projects})
     rows = []
     for p in projects:
         pname = p["name"]
@@ -420,6 +462,21 @@ def render_compose(server_id, server_name, extra_blocks=None):
                 {"key": "name", "title": "项目名"},
                 {"key": "status", "title": "状态"},
                 {"key": "config", "title": "配置文件 / 目录"}
+            ],
+            "bulkActions": [
+                {"id": "batch_compose_up", "label": "批量启动", "style": "primary"},
+                {
+                    "id": "batch_compose_restart",
+                    "label": "批量重启",
+                    "style": "secondary",
+                    "confirm": {"title": "确认批量重启选中的 {{count}} 个编排项目？", "message": "将重启所选项目下的全部容器。"}
+                },
+                {
+                    "id": "batch_compose_stop",
+                    "label": "批量停止",
+                    "style": "danger",
+                    "confirm": {"title": "确认批量停止选中的 {{count}} 个编排项目？", "message": "将停止所选项目下的全部容器。"}
+                }
             ],
             "rows": rows
         })
@@ -487,7 +544,8 @@ def render_storage_net(server_id, server_name, extra_blocks=None):
                 "confirm": {"title": f"确认删除网络 {nname}？", "message": f"将执行 docker network rm {nname}。"}
             })
         net_rows.append({
-            "id": nid or nname,
+            "id": nname,
+            "selectable": nname not in builtin_nets,
             "cells": {"name": nname, "id": nid[:12], "driver": ndriver, "scope": nscope},
             "rowActions": actions
         })
@@ -527,6 +585,14 @@ def render_storage_net(server_id, server_name, extra_blocks=None):
                 {"key": "driver", "title": "驱动"},
                 {"key": "scope", "title": "范围"}
             ],
+            "bulkActions": [
+                {
+                    "id": "batch_remove_volumes",
+                    "label": "批量删除卷",
+                    "style": "danger",
+                    "confirm": {"title": "确认批量删除选中的 {{count}} 个数据卷？", "message": "删除后数据卷中的持久化数据不可恢复。"}
+                }
+            ],
             "rows": vol_rows
         },
         {
@@ -538,6 +604,14 @@ def render_storage_net(server_id, server_name, extra_blocks=None):
                 {"key": "id", "title": "ID"},
                 {"key": "driver", "title": "驱动"},
                 {"key": "scope", "title": "范围"}
+            ],
+            "bulkActions": [
+                {
+                    "id": "batch_remove_networks",
+                    "label": "批量删除网络",
+                    "style": "danger",
+                    "confirm": {"title": "确认批量删除选中的 {{count}} 个网络？", "message": "系统内置网络已自动排除，将执行 docker network rm。"}
+                }
             ],
             "rows": net_rows
         }
@@ -635,8 +709,14 @@ def render_system(server_id, server_name, extra_blocks=None):
                 {
                     "id": "prune_builder",
                     "label": "清理构建缓存",
-                    "style": "danger",
+                    "style": "secondary",
                     "confirm": {"title": "确认清理 Build Cache？", "message": "将执行 docker builder prune -f，释放构建缓存空间。"}
+                },
+                {
+                    "id": "prune_system",
+                    "label": "一键深度清理",
+                    "style": "danger",
+                    "confirm": {"title": "确认执行一键深度清理？", "message": f"将在 {server_name} 上执行 docker system prune -f，清理所有已停止容器、悬空镜像、未使用网络与构建缓存。"}
                 }
             ]
         }
@@ -941,6 +1021,109 @@ def handle(method, params):
             return {
                 "toast": {"level": "info", "message": "已向终端插入 Docker 实时事件监听命令"},
                 "insertCommand": f"{dbin} events"
+            }
+        if action_id == "prune_unused_images":
+            out = ssh_exec(server_id, f"{dbin} image prune -a -f 2>&1", timeout_ms=24000)
+            ok = out.get("exitCode", 1) == 0
+            msg = (out.get("stdout") or "").strip().splitlines()[-1] if (out.get("stdout") or "").strip() else "未使用镜像清理完成"
+            return {
+                "toast": {"level": "success" if ok else "error", "message": msg if ok else (out.get("stderr") or msg)},
+                "panel": render_panel(ctx, tab="images")
+            }
+        if action_id == "prune_system":
+            out = ssh_exec(server_id, f"{dbin} system prune -f 2>&1", timeout_ms=24000)
+            ok = out.get("exitCode", 1) == 0
+            msg = (out.get("stdout") or "").strip().splitlines()[-1] if (out.get("stdout") or "").strip() else "深度清理完成"
+            return {
+                "toast": {"level": "success" if ok else "error", "message": msg if ok else (out.get("stderr") or msg)},
+                "panel": render_panel(ctx, tab="system")
+            }
+
+        raw_ids = payload.get("ids")
+        selected_ids = [str(x).strip() for x in raw_ids if str(x).strip()] if isinstance(raw_ids, list) else []
+        if action_id in ("batch_start", "batch_stop", "batch_restart", "batch_remove_containers"):
+            if not selected_ids:
+                return {"toast": {"level": "warning", "message": "请先勾选要操作的容器"}}
+            sub = {
+                "batch_start": "start",
+                "batch_stop": "stop",
+                "batch_restart": "restart",
+                "batch_remove_containers": "rm -f",
+            }[action_id]
+            verb = {
+                "batch_start": "已批量启动",
+                "batch_stop": "已批量停止",
+                "batch_restart": "已批量重启",
+                "batch_remove_containers": "已批量删除",
+            }[action_id]
+            args_str = " ".join(shlex.quote(x) for x in selected_ids)
+            out = ssh_exec(server_id, f"{dbin} {sub} {args_str} 2>&1", timeout_ms=24000)
+            ok = out.get("exitCode", 1) == 0
+            return {
+                "toast": {
+                    "level": "success" if ok else "error",
+                    "message": f"{verb} {len(selected_ids)} 个容器" if ok else (out.get("stdout") or out.get("stderr") or "批量操作失败").strip()
+                },
+                "panel": render_panel(ctx, tab="containers")
+            }
+        if action_id in ("batch_remove_images", "batch_force_remove_images"):
+            if not selected_ids:
+                return {"toast": {"level": "warning", "message": "请先勾选要删除的镜像"}}
+            sub = "rmi -f" if action_id == "batch_force_remove_images" else "rmi"
+            args_str = " ".join(shlex.quote(x) for x in selected_ids)
+            out = ssh_exec(server_id, f"{dbin} {sub} {args_str} 2>&1", timeout_ms=24000)
+            ok = out.get("exitCode", 1) == 0
+            return {
+                "toast": {
+                    "level": "success" if ok else "error",
+                    "message": f"已批量删除 {len(selected_ids)} 个镜像" if ok else (out.get("stdout") or out.get("stderr") or "批量删除失败").strip()
+                },
+                "panel": render_panel(ctx, tab="images")
+            }
+        if action_id in ("batch_compose_up", "batch_compose_restart", "batch_compose_stop"):
+            if not selected_ids:
+                return {"toast": {"level": "warning", "message": "请先勾选要操作的编排项目"}}
+            sub = {"batch_compose_up": "up -d", "batch_compose_restart": "restart", "batch_compose_stop": "stop"}[action_id]
+            cfg_map = storage_get("composeConfigs", {}) or {}
+            cmds = [f"{compose_base_cmd(proj, str(cfg_map.get(proj) or ''))} {sub}" for proj in selected_ids]
+            out = ssh_exec(server_id, " && ".join(cmds) + " 2>&1", timeout_ms=24000)
+            ok = out.get("exitCode", 1) == 0
+            return {
+                "toast": {
+                    "level": "success" if ok else "error",
+                    "message": f"已对 {len(selected_ids)} 个编排项目执行 {sub}" if ok else (out.get("stdout") or out.get("stderr") or "批量执行失败").strip()
+                },
+                "panel": render_panel(ctx, tab="compose")
+            }
+        if action_id == "batch_remove_volumes":
+            if not selected_ids:
+                return {"toast": {"level": "warning", "message": "请先勾选要删除的数据卷"}}
+            args_str = " ".join(shlex.quote(x) for x in selected_ids)
+            out = ssh_exec(server_id, f"{dbin} volume rm {args_str} 2>&1", timeout_ms=24000)
+            ok = out.get("exitCode", 1) == 0
+            return {
+                "toast": {
+                    "level": "success" if ok else "error",
+                    "message": f"已批量删除 {len(selected_ids)} 个数据卷" if ok else (out.get("stdout") or out.get("stderr") or "批量删除失败").strip()
+                },
+                "panel": render_panel(ctx, tab="storage_net")
+            }
+        if action_id == "batch_remove_networks":
+            if not selected_ids:
+                return {"toast": {"level": "warning", "message": "请先勾选要删除的网络"}}
+            builtin_nets = {"bridge", "host", "none"}
+            safe_ids = [x for x in selected_ids if x not in builtin_nets]
+            if not safe_ids:
+                return {"toast": {"level": "warning", "message": "内置网络不可删除"}}
+            args_str = " ".join(shlex.quote(x) for x in safe_ids)
+            out = ssh_exec(server_id, f"{dbin} network rm {args_str} 2>&1", timeout_ms=24000)
+            ok = out.get("exitCode", 1) == 0
+            return {
+                "toast": {
+                    "level": "success" if ok else "error",
+                    "message": f"已批量删除 {len(safe_ids)} 个网络" if ok else (out.get("stdout") or out.get("stderr") or "批量删除失败").strip()
+                },
+                "panel": render_panel(ctx, tab="storage_net")
             }
 
         return {"panel": render_panel(ctx)}

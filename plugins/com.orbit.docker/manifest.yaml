@@ -1,10 +1,10 @@
 apiVersion: orbit.plugin/v1
 id: com.orbit.docker
 name: Docker 容器管理
-version: 1.1.0
+version: 1.1.1
 minOrbitVersion: 0.1.10
 author: Orbit Official
-description: 通过当前 SSH 会话一站式管理远程 Docker 容器、镜像、Compose 编排、数据卷/网络与磁盘清理
+description: 通过当前 SSH 会话一站式管理远程 Docker 容器、镜像、Compose 编排、数据卷/网络与批量清理
 runtime:
   type: process
   command: python3

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "registryName": "Orbit Official Plugins",
-  "updatedAt": "2026-12-09T06:31:38Z",
+  "updatedAt": "2026-12-09T06:45:37Z",
   "plugins": [
     {
       "id": "com.orbit.aliyun",
@@ -28,12 +28,12 @@
     {
       "id": "com.orbit.docker",
       "name": "Docker 容器管理",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "minOrbitVersion": "0.1.10",
       "author": "Orbit Official",
       "category": "容器与运维",
       "runtimeType": "process",
-      "description": "通过当前 SSH 会话一站式管理远程 Docker 容器、镜像、Compose 编排、数据卷/网络与磁盘清理",
+      "description": "通过当前 SSH 会话一站式管理远程 Docker 容器、镜像、Compose 编排、数据卷/网络与批量清理",
       "icon": "shippingbox",
       "homepage": "https://github.com/ibreez3/orbit-plugins/tree/main/plugins/com.orbit.docker",
       "permissions": [
@@ -41,9 +41,9 @@
         "panel.render",
         "ai.tool"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.docker-1.1.0.tar.gz",
-      "sha256": "01d9e3b4d1b9a8cef479dd4f736025758de8745c107d0bf2a560d08a64624237",
-      "size": 9408,
+      "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.docker-1.1.1.tar.gz",
+      "sha256": "3826d4b2a615cbf0cbef1300c8eba93b4dd8d5cbd51eb61946b82666e970b780",
+      "size": 10474,
       "official": true
     },
     {
