@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "registryName": "Orbit Official Plugins",
-  "updatedAt": "2026-12-09T06:24:56Z",
+  "updatedAt": "2026-12-09T06:31:38Z",
   "plugins": [
     {
       "id": "com.orbit.aliyun",
@@ -21,7 +21,7 @@
         "network"
       ],
       "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.aliyun-1.0.0.tar.gz",
-      "sha256": "46dc4c1c05f34e45fad5eb01e1ce6662cf89f9711956e349b21b54ee0b63e0f2",
+      "sha256": "2cef73292b1196437978c21bb47674b63b1a4590cff5d161759d851d7fa92b43",
       "size": 4528,
       "official": true
     },
@@ -42,7 +42,7 @@
         "ai.tool"
       ],
       "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.docker-1.1.0.tar.gz",
-      "sha256": "edd33d66c1d57572fb418ac39c4a891815beb8d86904cbd34bf769d8de0d93d0",
+      "sha256": "01d9e3b4d1b9a8cef479dd4f736025758de8745c107d0bf2a560d08a64624237",
       "size": 9408,
       "official": true
     },
@@ -59,7 +59,7 @@
       "homepage": "https://github.com/ibreez3/orbit-plugins/tree/main/plugins/com.orbit.log-pack",
       "permissions": [],
       "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.log-pack-1.0.0.tar.gz",
-      "sha256": "2a026aa8b12bb8e7d0275688ae19ca92344e8b46b4ef6fa123b666dfa1834c07",
+      "sha256": "639fdca50a45745821ce183eb7804023ab838e9fe23512fd5c7599325043ef46",
       "size": 903,
       "official": true
     },
@@ -81,7 +81,7 @@
         "network"
       ],
       "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.tencent-1.0.0.tar.gz",
-      "sha256": "9de9154bd775b9be3bb1604d77d2f1eba3b88b50dc27abf52ef5318e75372ce9",
+      "sha256": "5acbb62dfecee9068e2e1f2bf0aa6bc56e01698389355ea0172c9362a7314e64",
       "size": 3861,
       "official": true
     }

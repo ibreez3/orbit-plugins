@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import datetime
+import gzip
 import hashlib
 import io
 import json
@@ -119,10 +120,9 @@ def infer_icon(manifest: dict) -> str:
     return "puzzlepiece.extension"
 
 
-def build_tarball(plugin_dir: Path, out_file: Path) -> tuple[str, int]:
-    out_file.parent.mkdir(parents=True, exist_ok=True)
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz", format=tarfile.GNU_FORMAT) as tf:
+def build_tarball(plugin_dir: Path, out_file: Path, write_file: bool = True) -> tuple[str, int]:
+    tar_buf = io.BytesIO()
+    with tarfile.open(fileobj=tar_buf, mode="w", format=tarfile.GNU_FORMAT) as tf:
         files = sorted(
             [p for p in plugin_dir.rglob("*") if p.is_file() and p.name != ".DS_Store"],
             key=lambda p: p.relative_to(plugin_dir).as_posix(),
@@ -142,10 +142,20 @@ def build_tarball(plugin_dir: Path, out_file: Path) -> tuple[str, int]:
             info.mode = 0o755 if rel.startswith("bin/") else 0o644
             tf.addfile(info, io.BytesIO(raw))
 
-    payload = buf.getvalue()
-    out_file.write_bytes(payload)
-    digest = hashlib.sha256(payload).hexdigest()
-    return digest, len(payload)
+    gz_buf = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=gz_buf, compresslevel=9, mtime=0) as gz:
+        gz.write(tar_buf.getvalue())
+
+    payload = bytearray(gz_buf.getvalue())
+    if len(payload) > 9:
+        payload[9] = 3
+    final_bytes = bytes(payload)
+
+    if write_file:
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+        out_file.write_bytes(final_bytes)
+    digest = hashlib.sha256(final_bytes).hexdigest()
+    return digest, len(final_bytes)
 
 
 def main():
@@ -193,7 +203,15 @@ def main():
         version = str(manifest["version"])
         archive_name = f"{pid}-{version}.tar.gz"
         archive_path = dist_root / archive_name
-        sha256, size_bytes = build_tarball(pdir, archive_path)
+        sha256, size_bytes = build_tarball(pdir, archive_path, write_file=not args.check)
+        if args.check:
+            if not archive_path.is_file():
+                print(f"Missing archive {archive_path}", file=sys.stderr)
+                sys.exit(1)
+            on_disk_sha = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+            if on_disk_sha != sha256:
+                print(f"Archive {archive_name} differs from reproducible build; run python3 scripts/build_registry.py", file=sys.stderr)
+                sys.exit(1)
 
         runtime = manifest.get("runtime") if isinstance(manifest.get("runtime"), dict) else {}
         runtime_type = str(runtime.get("type") or "declarative")
