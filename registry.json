@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "registryName": "Orbit Official Plugins",
-  "updatedAt": "2026-12-09T06:45:37Z",
+  "updatedAt": "2026-12-22T03:23:10Z",
   "plugins": [
     {
       "id": "com.orbit.aliyun",
@@ -44,6 +44,28 @@
       "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.docker-1.1.1.tar.gz",
       "sha256": "3826d4b2a615cbf0cbef1300c8eba93b4dd8d5cbd51eb61946b82666e970b780",
       "size": 10474,
+      "official": true
+    },
+    {
+      "id": "com.orbit.jmeter",
+      "name": "JMeter 压测控制台",
+      "version": "1.0.0",
+      "minOrbitVersion": "0.1.15",
+      "author": "Orbit Official",
+      "category": "性能测试",
+      "runtimeType": "process",
+      "description": "通过 SSH/SFTP 编排单机与分布式（Master-Slave）JMeter 非 GUI 压测，支持实时进度刷新与一键拉回本地打开 HTML 报告。",
+      "icon": "gauge.with.dots.needle.67percent",
+      "homepage": "https://github.com/ibreez3/orbit-plugins/tree/main/plugins/com.orbit.jmeter",
+      "permissions": [
+        "ssh.exec",
+        "sftp.transfer",
+        "servers.read",
+        "panel.render"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.jmeter-1.0.0.tar.gz",
+      "sha256": "38c5c7b6bccda0d0dabbf0ae563b40f3073386de52f4199f1ea5b46b7d26f1ce",
+      "size": 15693,
       "official": true
     },
     {

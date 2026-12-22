@@ -97,6 +97,8 @@ def infer_category(manifest: dict) -> str:
         return "云厂商对接"
     if "docker" in pid or "k8s" in pid or "kube" in pid:
         return "容器与运维"
+    if "jmeter" in pid or "perf" in pid or "bench" in pid or "load" in pid:
+        return "性能测试"
     if runtime_type == "declarative":
         return "声明式扩展 (L1)"
     return "社区插件"
@@ -112,6 +114,8 @@ def infer_icon(manifest: dict) -> str:
         return "cloud"
     if "log" in pid:
         return "sparkles.rectangle.stack"
+    if "jmeter" in pid:
+        return "gauge.with.dots.needle.67percent"
     contributes = manifest.get("contributes") or {}
     if isinstance(contributes, dict):
         panels = contributes.get("panels")
