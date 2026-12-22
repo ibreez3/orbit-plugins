@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "registryName": "Orbit Official Plugins",
-  "updatedAt": "2026-12-22T08:14:10Z",
+  "updatedAt": "2026-12-22T08:28:08Z",
   "plugins": [
     {
       "id": "com.orbit.aliyun",
@@ -71,7 +71,7 @@
     {
       "id": "com.orbit.k8s",
       "name": "Kubernetes 集群与 AI 运维",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minOrbitVersion": "0.1.16",
       "author": "Orbit Official",
       "category": "容器与运维",
@@ -86,9 +86,9 @@
         "ai.tool",
         "network"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.k8s-1.0.0.tar.gz",
-      "sha256": "03ecd16024d0fd6f8ea05cf570f16cc1814fef5ae0c89f6bf00b8f2f072fe9da",
-      "size": 17845,
+      "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.k8s-1.0.1.tar.gz",
+      "sha256": "d59001d76892964b6400db75b639f513d4097f2d3582020b86f7f25da68a28d7",
+      "size": 21165,
       "official": true
     },
     {
