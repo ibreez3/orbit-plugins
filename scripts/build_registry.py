@@ -116,6 +116,8 @@ def infer_icon(manifest: dict) -> str:
         return "sparkles.rectangle.stack"
     if "jmeter" in pid:
         return "gauge.with.dots.needle.67percent"
+    if "k8s" in pid or "kube" in pid:
+        return "cube.transparent"
     contributes = manifest.get("contributes") or {}
     if isinstance(contributes, dict):
         panels = contributes.get("panels")

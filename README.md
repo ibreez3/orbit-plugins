@@ -17,6 +17,7 @@ Enterprise teams can also fork this repository, host their own internal `registr
 | Plugin ID | Version | Runtime | Capabilities |
 | :--- | :--- | :--- | :--- |
 | `com.orbit.docker` | `1.1.1` | L2 JSON-RPC | Remote Docker workbench: Containers (exec/logs/inspect/start/stop/restart/rm/stats + batch ops), Images (pull/history/rmi/prune + batch delete), Compose (batch up/restart/stop), Volumes & Networks (batch delete), System DF & Prune |
+| `com.orbit.k8s` | `1.0.0` | L2 JSON-RPC | Dual-mode Kubernetes management (`ssh_kubectl` & `local_kube` with mTLS/Vault Token), L3 right-dock operations console, and 12 4-layer capability-bounded AI Agent MCP tools |
 | `com.orbit.aliyun` | `1.0.0` | L2 JSON-RPC | Aliyun ECS inventory sync, security group one-click local IP allowlisting, instance reboot |
 | `com.orbit.tencent` | `1.0.0` | L2 JSON-RPC | Tencent Cloud CVM inventory sync (native TC3-HMAC-SHA256), instance lifecycle |
 | `com.orbit.jmeter` | `1.0.0` | L2 JSON-RPC | Single-node & distributed (Master-Slave) JMeter non-GUI load testing over SSH/SFTP, live progress polling, and one-click local HTML report pull/open |

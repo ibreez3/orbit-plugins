@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "registryName": "Orbit Official Plugins",
-  "updatedAt": "2026-12-22T03:23:10Z",
+  "updatedAt": "2026-12-22T08:14:10Z",
   "plugins": [
     {
       "id": "com.orbit.aliyun",
@@ -66,6 +66,29 @@
       "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.jmeter-1.0.0.tar.gz",
       "sha256": "38c5c7b6bccda0d0dabbf0ae563b40f3073386de52f4199f1ea5b46b7d26f1ce",
       "size": 15693,
+      "official": true
+    },
+    {
+      "id": "com.orbit.k8s",
+      "name": "Kubernetes 集群与 AI 运维",
+      "version": "1.0.0",
+      "minOrbitVersion": "0.1.16",
+      "author": "Orbit Official",
+      "category": "容器与运维",
+      "runtimeType": "process",
+      "description": "支持借道 SSH 远端 kubectl 与本机 Kubeconfig / Vault Token 直连双模式管理 Kubernetes 集群，并向 AI Agent 提供四层能力边界受控的 MCP 工具",
+      "icon": "cube.transparent",
+      "homepage": "https://github.com/ibreez3/orbit-plugins/tree/main/plugins/com.orbit.k8s",
+      "permissions": [
+        "ssh.exec",
+        "servers.read",
+        "panel.render",
+        "ai.tool",
+        "network"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.k8s-1.0.0.tar.gz",
+      "sha256": "03ecd16024d0fd6f8ea05cf570f16cc1814fef5ae0c89f6bf00b8f2f072fe9da",
+      "size": 17845,
       "official": true
     },
     {
