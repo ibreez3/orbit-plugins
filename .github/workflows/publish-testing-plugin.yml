@@ -20,26 +20,29 @@ permissions:
 jobs:
   build-macos:
     name: Build macOS arm64 engine
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
         with:
           repository: ${{ inputs.orbit_repo }}
           ref: ${{ inputs.orbit_ref }}
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: plugins/com.orbit.testing/engine -> target
       - name: Build release binary
-        run: cargo build --release --manifest-path plugins/com.orbit.testing/engine/Cargo.toml
+        run: cargo build --release --target aarch64-apple-darwin --manifest-path plugins/com.orbit.testing/engine/Cargo.toml
       - name: Ad-hoc sign and verify
         run: |
-          codesign --force --sign - plugins/com.orbit.testing/engine/target/release/orbit-testing-engine
-          codesign --verify --verbose=2 plugins/com.orbit.testing/engine/target/release/orbit-testing-engine
+          codesign --force --sign - plugins/com.orbit.testing/engine/target/aarch64-apple-darwin/release/orbit-testing-engine
+          codesign --verify --verbose=2 plugins/com.orbit.testing/engine/target/aarch64-apple-darwin/release/orbit-testing-engine
+          lipo -info plugins/com.orbit.testing/engine/target/aarch64-apple-darwin/release/orbit-testing-engine
       - uses: actions/upload-artifact@v4
         with:
           name: testing-engine-macos-arm64
-          path: plugins/com.orbit.testing/engine/target/release/orbit-testing-engine
+          path: plugins/com.orbit.testing/engine/target/aarch64-apple-darwin/release/orbit-testing-engine
 
   build-windows:
     name: Build Windows x64 engine
