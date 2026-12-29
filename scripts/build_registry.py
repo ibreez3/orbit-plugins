@@ -90,6 +90,9 @@ def load_manifest(path: Path) -> dict:
     return data
 
 
+MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
+
+
 def infer_category(manifest: dict) -> str:
     pid = manifest.get("id", "")
     runtime_type = (manifest.get("runtime") or {}).get("type", "declarative")
@@ -99,6 +102,8 @@ def infer_category(manifest: dict) -> str:
         return "容器与运维"
     if "jmeter" in pid or "perf" in pid or "bench" in pid or "load" in pid:
         return "性能测试"
+    if "testing" in pid or "api" in pid:
+        return "接口与功能测试"
     if runtime_type == "declarative":
         return "声明式扩展 (L1)"
     return "社区插件"
@@ -116,6 +121,8 @@ def infer_icon(manifest: dict) -> str:
         return "sparkles.rectangle.stack"
     if "jmeter" in pid:
         return "gauge.with.dots.needle.67percent"
+    if "testing" in pid:
+        return "flask"
     if "k8s" in pid or "kube" in pid:
         return "cube.transparent"
     contributes = manifest.get("contributes") or {}
@@ -198,7 +205,7 @@ def main():
             if not manifest.get(req):
                 print(f"Manifest {manifest_path} missing required field: {req}", file=sys.stderr)
                 sys.exit(1)
-        if manifest["apiVersion"] != "orbit.plugin/v1":
+        if manifest["apiVersion"] not in ("orbit.plugin/v1", "orbit.plugin/v1.1"):
             print(f"Unsupported apiVersion in {manifest_path}: {manifest['apiVersion']}", file=sys.stderr)
             sys.exit(1)
         if manifest["id"] != pdir.name:
@@ -207,21 +214,47 @@ def main():
 
         pid = str(manifest["id"])
         version = str(manifest["version"])
-        archive_name = f"{pid}-{version}.tar.gz"
-        archive_path = dist_root / archive_name
-        sha256, size_bytes = build_tarball(pdir, archive_path, write_file=not args.check)
-        if args.check:
-            if not archive_path.is_file():
-                print(f"Missing archive {archive_path}", file=sys.stderr)
+        release_artifact_path = pdir / "release-artifact.json"
+        if release_artifact_path.is_file():
+            try:
+                artifact = json.loads(release_artifact_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                print(f"Invalid {release_artifact_path}: {exc}", file=sys.stderr)
                 sys.exit(1)
-            on_disk_sha = hashlib.sha256(archive_path.read_bytes()).hexdigest()
-            if on_disk_sha != sha256:
-                print(f"Archive {archive_name} differs from reproducible build; run python3 scripts/build_registry.py", file=sys.stderr)
+            art_version = str(artifact.get("version") or "")
+            download_url = str(artifact.get("downloadUrl") or "")
+            sha256 = str(artifact.get("sha256") or "").lower()
+            size_bytes = artifact.get("size")
+            if art_version != version:
+                print(f"{release_artifact_path} version {art_version!r} does not match manifest version {version!r}", file=sys.stderr)
                 sys.exit(1)
+            if not download_url.startswith("https://"):
+                print(f"{release_artifact_path} downloadUrl must start with https://", file=sys.stderr)
+                sys.exit(1)
+            if not re.fullmatch(r"[0-9a-f]{64}", sha256):
+                print(f"{release_artifact_path} sha256 must be a 64-char hex digest", file=sys.stderr)
+                sys.exit(1)
+            if isinstance(size_bytes, bool) or not isinstance(size_bytes, int) or size_bytes <= 0 or size_bytes > MAX_ARCHIVE_BYTES:
+                print(f"{release_artifact_path} size must be an integer in (0, {MAX_ARCHIVE_BYTES}]", file=sys.stderr)
+                sys.exit(1)
+        else:
+            archive_name = f"{pid}-{version}.tar.gz"
+            archive_path = dist_root / archive_name
+            sha256, size_bytes = build_tarball(pdir, archive_path, write_file=not args.check)
+            if args.check:
+                if not archive_path.is_file():
+                    print(f"Missing archive {archive_path}", file=sys.stderr)
+                    sys.exit(1)
+                on_disk_sha = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+                if on_disk_sha != sha256:
+                    print(f"Archive {archive_name} differs from reproducible build; run python3 scripts/build_registry.py", file=sys.stderr)
+                    sys.exit(1)
+            download_url = f"{base_url}/{archive_name}"
 
         runtime = manifest.get("runtime") if isinstance(manifest.get("runtime"), dict) else {}
         runtime_type = str(runtime.get("type") or "declarative")
         permissions = manifest.get("permissions") if isinstance(manifest.get("permissions"), list) else []
+        author_lower = str(manifest.get("author") or "").lower()
 
         entries.append(
             {
@@ -236,10 +269,10 @@ def main():
                 "icon": infer_icon(manifest),
                 "homepage": str(manifest.get("homepage") or f"https://github.com/ibreez3/orbit-plugins/tree/main/plugins/{pid}"),
                 "permissions": [str(p) for p in permissions],
-                "downloadUrl": f"{base_url}/{archive_name}",
+                "downloadUrl": download_url,
                 "sha256": sha256,
                 "size": size_bytes,
-                "official": str(manifest.get("author") or "").lower().startswith("orbit"),
+                "official": author_lower.startswith("orbit") or author_lower.startswith("hostwren"),
             }
         )
 

@@ -1,0 +1,210 @@
+name: Publish Testing Workbench Plugin
+
+on:
+  workflow_dispatch:
+    inputs:
+      orbit_repo:
+        description: "Source repository containing plugins/com.orbit.testing"
+        required: false
+        type: string
+        default: ibreez3/orbit
+      orbit_ref:
+        description: "Git ref or tag in orbit_repo to build"
+        required: true
+        type: string
+        default: v0.2.0
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: Build macOS arm64 engine
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.orbit_repo }}
+          ref: ${{ inputs.orbit_ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: plugins/com.orbit.testing/engine -> target
+      - name: Build release binary
+        run: cargo build --release --manifest-path plugins/com.orbit.testing/engine/Cargo.toml
+      - name: Ad-hoc sign and verify
+        run: |
+          codesign --force --sign - plugins/com.orbit.testing/engine/target/release/orbit-testing-engine
+          codesign --verify --verbose=2 plugins/com.orbit.testing/engine/target/release/orbit-testing-engine
+      - uses: actions/upload-artifact@v4
+        with:
+          name: testing-engine-macos-arm64
+          path: plugins/com.orbit.testing/engine/target/release/orbit-testing-engine
+
+  build-windows:
+    name: Build Windows x64 engine
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.orbit_repo }}
+          ref: ${{ inputs.orbit_ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: plugins/com.orbit.testing/engine -> target
+      - name: Build release binary
+        run: cargo build --release --manifest-path plugins/com.orbit.testing/engine/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: testing-engine-windows-x64
+          path: plugins/com.orbit.testing/engine/target/release/orbit-testing-engine.exe
+
+  build-web:
+    name: Build WebView UI bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.orbit_repo }}
+          ref: ${{ inputs.orbit_ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: plugins/com.orbit.testing/web/package-lock.json
+      - name: Build WebView UI
+        run: |
+          npm --prefix plugins/com.orbit.testing/web ci
+          npm --prefix plugins/com.orbit.testing/web run build
+          test -f plugins/com.orbit.testing/ui/index.html
+          test -f plugins/com.orbit.testing/manifest.yaml
+          mkdir -p "$RUNNER_TEMP/web-bundle"
+          cp plugins/com.orbit.testing/manifest.yaml "$RUNNER_TEMP/web-bundle/manifest.yaml"
+          cp -R plugins/com.orbit.testing/ui "$RUNNER_TEMP/web-bundle/ui"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: testing-web-bundle
+          path: ${{ runner.temp }}/web-bundle
+
+  publish:
+    name: Package release and update registry
+    needs: [build-macos, build-windows, build-web]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ORBIT_REPO: ${{ inputs.orbit_repo }}
+      ORBIT_REF: ${{ inputs.orbit_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: testing-web-bundle
+          path: ${{ runner.temp }}/stage/com.orbit.testing
+      - uses: actions/download-artifact@v4
+        with:
+          name: testing-engine-macos-arm64
+          path: ${{ runner.temp }}/stage/com.orbit.testing/bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: testing-engine-windows-x64
+          path: ${{ runner.temp }}/stage/com.orbit.testing/bin
+      - name: Package deterministic archive
+        id: pkg
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/stage/com.orbit.testing"
+          chmod +x "$STAGE/bin/orbit-testing-engine" "$STAGE/bin/orbit-testing-engine.exe"
+          test -f "$STAGE/manifest.yaml"
+          test -f "$STAGE/ui/index.html"
+          test -f "$STAGE/bin/orbit-testing-engine"
+          test -f "$STAGE/bin/orbit-testing-engine.exe"
+          python3 - <<'PY'
+          import os
+          import sys
+          from pathlib import Path
+
+          repo_root = Path(".").resolve()
+          sys.path.insert(0, str(repo_root / "scripts"))
+          from build_registry import MAX_ARCHIVE_BYTES, build_tarball, load_manifest  # noqa: E402
+
+          stage = Path(os.environ["RUNNER_TEMP"]) / "stage" / "com.orbit.testing"
+          manifest = load_manifest(stage / "manifest.yaml")
+          if manifest.get("id") != "com.orbit.testing":
+              raise SystemExit(f"Unexpected plugin id: {manifest.get('id')}")
+          version = str(manifest["version"])
+          tag = f"com.orbit.testing-v{version}"
+          archive_name = f"com.orbit.testing-{version}.tar.gz"
+          archive_path = Path(os.environ["RUNNER_TEMP"]) / archive_name
+          sha256, size_bytes = build_tarball(stage, archive_path, write_file=True)
+          if size_bytes <= 0 or size_bytes > MAX_ARCHIVE_BYTES:
+              raise SystemExit(f"Archive size {size_bytes} exceeds MAX_ARCHIVE_BYTES ({MAX_ARCHIVE_BYTES})")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"version={version}\n")
+              fh.write(f"tag={tag}\n")
+              fh.write(f"archive_name={archive_name}\n")
+              fh.write(f"archive_path={archive_path}\n")
+              fh.write(f"sha256={sha256}\n")
+              fh.write(f"size={size_bytes}\n")
+          print(f"Packaged {archive_name}: size={size_bytes} sha256={sha256}")
+          PY
+      - name: Publish GitHub Release asset
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.pkg.outputs.tag }}"
+          ARCHIVE="${{ steps.pkg.outputs.archive_path }}"
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "com.orbit.testing v${{ steps.pkg.outputs.version }}" \
+              --notes "Cross-platform prebuilt bundle (macOS arm64 + Windows x64 + WebView UI) built from \`${ORBIT_REPO}@${ORBIT_REF}\`."
+          fi
+          gh release upload "$TAG" "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Update plugin manifest, artifact pointer, and registry.json
+        run: |
+          set -euo pipefail
+          mkdir -p plugins/com.orbit.testing
+          cp "$RUNNER_TEMP/stage/com.orbit.testing/manifest.yaml" plugins/com.orbit.testing/manifest.yaml
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          version = "${{ steps.pkg.outputs.version }}"
+          tag = "${{ steps.pkg.outputs.tag }}"
+          archive_name = "${{ steps.pkg.outputs.archive_name }}"
+          repo = os.environ["GITHUB_REPOSITORY"]
+          artifact = {
+              "version": version,
+              "sourceRepo": os.environ["ORBIT_REPO"],
+              "sourceRef": os.environ["ORBIT_REF"],
+              "platforms": ["macos-arm64", "windows-x64"],
+              "downloadUrl": f"https://github.com/{repo}/releases/download/{tag}/{archive_name}",
+              "sha256": "${{ steps.pkg.outputs.sha256 }}",
+              "size": int("${{ steps.pkg.outputs.size }}"),
+          }
+          Path("plugins/com.orbit.testing/release-artifact.json").write_text(
+              json.dumps(artifact, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+          python3 scripts/build_registry.py
+          python3 scripts/build_registry.py --check
+          python3 -m unittest discover -s tests -v
+      - name: Commit and push registry update
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add plugins/com.orbit.testing/manifest.yaml plugins/com.orbit.testing/release-artifact.json registry.json
+          if git diff --cached --quiet; then
+            echo "Registry already up to date"
+            exit 0
+          fi
+          git commit -m "feat(testing): publish com.orbit.testing v${{ steps.pkg.outputs.version }} from ${ORBIT_REF}"
+          git push origin main
