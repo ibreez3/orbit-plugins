@@ -137,7 +137,16 @@ def build_tarball(plugin_dir: Path, out_file: Path, write_file: bool = True) -> 
     tar_buf = io.BytesIO()
     with tarfile.open(fileobj=tar_buf, mode="w", format=tarfile.GNU_FORMAT) as tf:
         files = sorted(
-            [p for p in plugin_dir.rglob("*") if p.is_file() and p.name != ".DS_Store"],
+            [
+                p
+                for p in plugin_dir.rglob("*")
+                if (
+                    p.is_file()
+                    and p.name != ".DS_Store"
+                    and "__pycache__" not in p.parts
+                    and p.suffix != ".pyc"
+                )
+            ],
             key=lambda p: p.relative_to(plugin_dir).as_posix(),
         )
         for fpath in files:
