@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "registryName": "Orbit Official Plugins",
-  "updatedAt": "2026-12-22T08:28:08Z",
+  "updatedAt": "2027-01-01T03:01:13Z",
   "plugins": [
     {
       "id": "com.orbit.aliyun",
@@ -128,6 +128,30 @@
       "downloadUrl": "https://raw.githubusercontent.com/ibreez3/orbit-plugins/main/dist/com.orbit.tencent-1.0.0.tar.gz",
       "sha256": "5acbb62dfecee9068e2e1f2bf0aa6bc56e01698389355ea0172c9362a7314e64",
       "size": 3861,
+      "official": true
+    },
+    {
+      "id": "com.orbit.testing",
+      "name": "接口与功能测试工作台",
+      "version": "0.1.0",
+      "minOrbitVersion": "0.2.0",
+      "author": "Hostwren Official",
+      "category": "接口与功能测试",
+      "runtimeType": "process",
+      "description": "支持 SSH 隧道内网直达的原子 API 调试与无限画布功能编排工作台（并行准备容器、全局上下文跨级取值、条件门禁、原生定时轮询与断点续跑）",
+      "icon": "flask",
+      "homepage": "https://github.com/ibreez3/orbit",
+      "permissions": [
+        "panel.render",
+        "network",
+        "servers.read",
+        "ssh.tunnel",
+        "ssh.exec",
+        "clipboard.write"
+      ],
+      "downloadUrl": "https://github.com/ibreez3/orbit-plugins/releases/download/com.orbit.testing-v0.1.0/com.orbit.testing-0.1.0.tar.gz",
+      "sha256": "1a01e8b3e0013a1be68d857f5826908a25020744c8ac7337da473bc2f3ab460b",
+      "size": 11737515,
       "official": true
     }
   ]
